@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practo Market Analysis - Occupational Therapy Services in India</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <style>
+         :root {
+         --primary: #6c5ce7;
+         --secondary: #a78bfa;
+         --accent: #f472b6;
+         --teal: #22d3ee;
+         --amber: #fbbf24;
+         --bg: radial-gradient(circle at 10% 20%, rgba(108,92,231,0.08), transparent 35%),
+             radial-gradient(circle at 90% 10%, rgba(34,211,238,0.08), transparent 30%),
+             radial-gradient(circle at 80% 80%, rgba(244,114,182,0.08), transparent 40%),
+             #0f172a;
+         --card: rgba(15, 23, 42, 0.7);
+         --card-strong: rgba(15, 23, 42, 0.82);
+         --border: rgba(255, 255, 255, 0.14);
+         --text: #eef2ff;
+         --muted: #cbd5e1;
+         --heading: #f8fafc;
+         --shadow: 0 22px 70px rgba(0,0,0,0.38);
+         --glass: backdrop-filter: blur(14px);
+         }
+
+         body[data-theme="light"] {
+         --bg: #f8fafc;
+         --card: #ffffff;
+         --card-strong: #ffffff;
+         --border: #e2e8f0;
+         --text: #0f172a;
+         --muted: #475569;
+         --heading: #0f172a;
+         --shadow: 0 18px 40px rgba(15,23,42,0.12);
+         }
+
+        body[data-theme="light"] .summary-card h3 { color: #0f172a; text-shadow: 0 6px 14px rgba(0,0,0,0.14); }
+        body[data-theme="light"] .kpi-box h2 { color: #0f172a; text-shadow: 0 6px 14px rgba(0,0,0,0.14); }
+
+        * { box-sizing: border-box; }
+
+        body {
+        margin: 0;
+        font-family: "Inter", "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        }
+
+        h1, h2, h3, h4 { color: var(--heading); text-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+        p, li, td, th, span { color: var(--text); }
+
+        .container {
+        max-width: 1400px;
+        margin: 24px auto;
+        background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        }
+
+        /* HEADER */
+        .header {
+        position: relative;
+        padding: 48px 32px 60px;
+        text-align: center;
+        background: linear-gradient(135deg, rgba(108,92,231,0.9), rgba(34,211,238,0.85));
+        color: #fff;
+        overflow: hidden;
+        }
+
+        .theme-toggle {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        display: flex;
+        gap: 8px;
+        }
+
+        .theme-btn {
+        border: 1px solid rgba(255,255,255,0.4);
+        background: rgba(255,255,255,0.08);
+        color: #f8fafc;
+        padding: 8px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        }
+
+        .theme-btn:hover { background: rgba(255,255,255,0.16); }
+
+        .theme-btn.active {
+        background: #f8fafc;
+        color: #0f172a;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+
+        .header::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.18), transparent 35%),
+                radial-gradient(circle at 80% 10%, rgba(255,255,255,0.14), transparent 32%);
+        pointer-events: none;
+        }
+
+        .header h1 {
+        position: relative;
+        font-size: 2.4rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+        text-shadow: 0 10px 25px rgba(0,0,0,0.35);
+        }
+
+        .header p { position: relative; opacity: 0.98; font-size: 1rem; color: #eef2ff; }
+
+        /* EXEC SUMMARY */
+        .executive-summary {
+        margin: 32px;
+        padding: 32px;
+        background: var(--card-strong);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        }
+
+        .executive-summary h2 {
+        font-size: 1.6rem;
+        margin-bottom: 20px;
+        }
+
+        .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        }
+
+        .summary-card {
+        padding: 20px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03));
+        border: 1px solid var(--border);
+        text-align: center;
+        box-shadow: var(--shadow);
+        }
+
+        .summary-card h3 {
+        font-size: 2rem;
+        color: #f8fafc;
+        margin-bottom: 6px;
+        text-shadow: 0 6px 18px rgba(0,0,0,0.35);
+        }
+
+        .summary-card p {
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 600;
+        }
+
+        /* CONTENT */
+        .content { padding: 32px; }
+
+        .section {
+        margin-bottom: 56px;
+        }
+
+        .section-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        }
+
+        .section-number {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        }
+
+        .section-header h2 {
+        font-size: 1.8rem;
+        color: var(--heading);
+        }
+
+        /* INSIGHT BOX */
+        .insight-box {
+        background: rgba(255,255,255,0.05);
+        border-left: 4px solid var(--teal);
+        padding: 20px 24px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow);
+        }
+
+        .insight-box h3 {
+        margin-bottom: 10px;
+        color: var(--heading);
+        }
+
+        .insight-box li {
+        margin: 6px 0;
+        color: var(--text);
+        }
+
+        /* CHART CARDS */
+        .chart-container {
+        background: var(--card-strong);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: var(--shadow);
+        }
+
+        .chart-container h3 { color: var(--heading) !important; letter-spacing: -0.01em; }
+
+        .chart-wrapper { height: 380px; }
+
+        /* GRID */
+        .two-col-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        }
+
+        /* TABLES */
+        .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 24px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.02);
+        box-shadow: var(--shadow);
+        color: var(--text);
+        }
+
+        .data-table thead {
+        background: linear-gradient(135deg, rgba(108,92,231,0.85), rgba(34,211,238,0.85));
+        }
+
+        .data-table th,
+        .data-table td {
+        padding: 14px 16px;
+        text-align: left;
+        font-size: 0.97rem;
+        }
+
+        .data-table th { color: #f8fafc; font-weight: 700; letter-spacing: 0.01em; }
+
+        .data-table tbody tr { background: rgba(255,255,255,0.02); }
+
+        .data-table tbody tr:nth-child(even) {
+        background: rgba(255,255,255,0.05);
+        }
+
+        .data-table tbody tr:hover {
+        background: rgba(34,211,238,0.08);
+        }
+
+        .data-table td { color: var(--text); }
+
+        .highlight {
+        color: var(--amber);
+        font-weight: 700;
+        }
+
+        /* FOOTER */
+        .footer {
+        padding: 24px;
+        text-align: center;
+        font-size: 0.95rem;
+        color: var(--text);
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+        .two-col-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+        }
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 12px;
+            padding: 0 32px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 14px 18px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover { color: var(--heading); }
+
+        .tab-btn.active {
+            color: var(--heading);
+            border-bottom-color: var(--teal);
+        }
+
+        /* TAB CONTENT */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease-in;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+        .tabs {
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        }
+
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .strategy-card {
+            background: var(--card-strong);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .strategy-card h3 {
+            color: #f8fafc;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .strategy-card p {
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+
+        .strategy-impact {
+            background: rgba(255,255,255,0.06);
+            border-left: 4px solid var(--primary);
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #eef2ff;
+        }
+        /* STRATEGIC IMPLICATIONS */
+        .strategy-section {
+        margin-bottom: 28px;
+        border-radius: 12px;
+        padding: 22px 24px;
+        border-left: 4px solid;
+        color: var(--text);
+        }
+
+        .strategy-section h3 {
+        margin-bottom: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--heading);
+        }
+
+        .strategy-section ul {
+        margin-left: 18px;
+        }
+
+        .strategy-section li {
+        margin: 8px 0;
+        font-size: 0.95rem;
+        color: var(--text);
+        }
+
+        /* COLOR VARIANTS */
+        .strategy-growth {
+        background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(16,185,129,0.12));
+        border-color: #22c55e;
+        }
+
+        .strategy-risk {
+        background: linear-gradient(135deg, rgba(248,113,113,0.24), rgba(248,113,113,0.12));
+        border-color: #ef4444;
+        }
+
+        .strategy-actions {
+        background: linear-gradient(135deg, rgba(59,130,246,0.26), rgba(59,130,246,0.12));
+        border-color: #3b82f6;
+        }
+
+        .strategy-outlook {
+        background: linear-gradient(135deg, rgba(139,92,246,0.26), rgba(139,92,246,0.12));
+        border-color: #8b5cf6;
+        }
+
+        body[data-theme="light"] .strategy-section,
+        body[data-theme="light"] .strategy-section li { color: #0b1020; }
+        body[data-theme="light"] .strategy-section h3 { color: #0b1020; }
+
+        /* ACTION CARDS */
+        .action-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 12px;
+        }
+
+        .action-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+        box-shadow: var(--shadow);
+        color: #eef2ff;
+        }
+
+        .action-card h4 {
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        color: var(--primary);
+        }
+
+        /* KPI STRIP */
+        .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin-top: 16px;
+        margin-bottom: 28px;
+        }
+
+        .kpi-box {
+        background: var(--card-strong);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        color: var(--text);
+        }
+
+        .kpi-box h2 {
+        font-size: 1.7rem;
+        color: #fbbf24;
+        text-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        }
+
+        .kpi-box p {
+        font-size: 0.9rem;
+        color: var(--text);
+        font-weight: 600;
+        }
+
+        /* MOBILE */
+        @media (max-width: 768px) {
+        .action-grid {
+            grid-template-columns: 1fr;
+        }
+        }
+
+
+        </style>
+</head>
+<body data-theme="dark">
+    <div class="container">
+        <div class="header">
+            <div class="theme-toggle" aria-label="Theme toggle">
+                <button class="theme-btn" data-theme="light">☀ Light</button>
+                <button class="theme-btn active" data-theme="dark">🌙 Dark</button>
+            </div>
+            <h1>📊 Practo Market Analysis</h1>
+            <p>Occupational Therapy Services in India</p>
+            <p style="font-size: 0.9em; margin-top: 10px; opacity: 0.8;">Comprehensive Analysis of 194 Healthcare Providers</p>
+        </div>
+        <div class="executive-summary">
+            <h2>🎯 Executive Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>194</h3>
+                    <p>Total Providers</p>
+                </div>
+                <div class="summary-card">
+                    <h3>119</h3>
+                    <p>Individual Practitioners</p>
+                </div>
+                <div class="summary-card">
+                    <h3>75</h3>
+                    <p>Clinics/Hospitals</p>
+                </div>
+                <div class="summary-card">
+                    <h3>5</h3>
+                    <p>Major Cities Covered</p>
+                </div>
+                <div class="summary-card">
+                    <h3>₹600</h3>
+                    <p>Median Consultation Fee</p>
+                </div>
+                <div class="summary-card">
+                    <h3>96%</h3>
+                    <p>Fee Transparency Rate</p>
+                </div>
+            </div>
+        </div>
+        <!-- TABS NAVIGATION -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="market">Market Size</button>
+            <button class="tab-btn" data-tab="availability">Availability</button>
+            <button class="tab-btn" data-tab="pricing">Pricing</button>
+            <button class="tab-btn" data-tab="specialization">Specialization</button>
+            <button class="tab-btn" data-tab="revenue">Revenue</button>
+            <button class="tab-btn" data-tab="strategy">Strategic Implications</button>
+        </div>
+
+        <div class="content">
+            <div class="tab-content active" id="market">
+            <!-- SECTION 1: MARKET SIZE -->
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-number">1</div>
+                    <h2>Market Size Analysis</h2>
+                </div>
+                
+                <div class="insight-box">
+                    <h3>📈 Key Market Insights</h3>
+                    <ul>
+                        <li><strong>Total Market Size:</strong> 194 occupational therapy providers listed on Practo across 5 major Indian cities</li>
+                        <li><strong>Provider Mix:</strong> Nearly balanced between individual practitioners (49%) and clinics/hospitals (51%)</li>
+                        <li><strong>Top Markets:</strong> Delhi and leads with the 63 providers, followed by Mumbai (51) and Chennai (49)</li>
+                        <li><strong>Specialization Focus:</strong> All 119 individual practitioners are specialized in Occupational Therapy</li>
+                        <li><strong>Market Concentration:</strong> Top 3 cities (Delhi, Mumbai, Chennai) account for 84% of total providers</li>
+                    </ul>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 20px; color: #333;">Provider Distribution by City</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="cityChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="two-col-grid">
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 20px; color: #333;">Provider Type Distribution</h3>
+                        <div class="chart-wrapper" style="height: 300px;">
+                            <canvas id="typeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 20px; color: #333;">Market Share by City</h3>
+                        <div class="chart-wrapper" style="height: 300px;">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>City</th>
+                            <th>Individual Practitioners</th>
+                            <th>Clinics/Hospitals</th>
+                            <th>Total Providers</th>
+                            <th>Market Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Delhi</strong></td>
+                            <td>44</td>
+                            <td>19</td>
+                            <td class="highlight">63</td>
+                            <td>32.5%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mumbai</strong></td>
+                            <td>27</td>
+                            <td>24</td>
+                            <td class="highlight">51</td>
+                            <td>26.3%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chennai</strong></td>
+                            <td>32</td>
+                            <td>17</td>
+                            <td class="highlight">49</td>
+                            <td>25.3%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bangalore</strong></td>
+                            <td>13</td>
+                            <td>13</td>
+                            <td class="highlight">26</td>
+                            <td>13.4%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hyderabad</strong></td>
+                            <td>3</td>
+                            <td>2</td>
+                            <td class="highlight">5</td>
+                            <td>2.6%</td>
+                        </tr>
+                        <tr style="background: #667eea15; font-weight: bold;">
+                            <td><strong>TOTAL</strong></td>
+                            <td>119</td>
+                            <td>75</td>
+                            <td class="highlight">194</td>
+                            <td>100%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tab-content" id="availability">
+            <!-- SECTION 2: AVAILABILITY -->
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-number">2</div>
+                    <h2>Availability Analysis</h2>
+                </div>
+                
+                <div class="insight-box">
+                    <h3>⏰ Key Availability Insights</h3>
+                    <ul>
+                        <li><strong>Most Common Schedule:</strong> 6 days per week (55% of practitioners with data)</li>
+                        <li><strong>Working Days Range:</strong> From 1 day to 7 days per week, showing diverse practice patterns</li>
+                        <li><strong>Typical Hours:</strong> Most practitioners work 2-8 hours per day when specified</li>
+                        <li><strong>Clinic Hours:</strong> Most clinics operate 9 AM - 9 PM (full-day service)</li>
+                        <li><strong>Accessibility:</strong> Strong availability with majority offering 5-7 day service</li>
+                    </ul>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 style="margin-bottom: 20px; color: #333;">Working Days Distribution (Individual Practitioners)</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="workingDaysChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Working Hours Distribution -->
+                <div class="chart-container">
+                    <h3>Working Hours per Day – Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="workingHoursChart"></canvas>
+                    </div>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Working Days/Week</th>
+                            <th>Number of Practitioners</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>6 days</td>
+                            <td class="highlight">95</td>
+                            <td>55.6%</td>
+                        </tr>
+                        <tr>
+                            <td>5 days</td>
+                            <td class="highlight">29</td>
+                            <td>17.0%</td>
+                        </tr>
+                        <tr>
+                            <td>2 days</td>
+                            <td class="highlight">11</td>
+                            <td>6.4%</td>
+                        </tr>
+                        <tr>
+                            <td>7 days</td>
+                            <td class="highlight">10</td>
+                            <td>5.8%</td>
+                        </tr>
+                        <tr>
+                            <td>3 days</td>
+                            <td class="highlight">7</td>
+                            <td>4.1%</td>
+                        </tr>
+                        <tr>
+                            <td>4 days</td>
+                            <td class="highlight">3</td>
+                            <td>1.8%</td>
+                        </tr>
+                        <tr>
+                            <td>1 day</td>
+                            <td class="highlight">3</td>
+                            <td>1.8%</td>
+                        </tr>
+                        <tr>
+                            <td>Not specified</td>
+                            <td>13</td>
+                            <td>7.6%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="insight-box">
+                    <h3>🏥 Top Clinic Operating Hours</h3>
+                    <ul>
+                        <li><strong>09:00 AM - 09:00 PM:</strong> 14 clinics (12-hour operation)</li>
+                        <li><strong>09:00 AM - 07:00 PM:</strong> 9 clinics (10-hour operation)</li>
+                        <li><strong>10:00 AM - 08:00 PM:</strong> 8 clinics (10-hour operation)</li>
+                        <li><strong>10:00 AM - 07:00 PM:</strong> 8 clinics (9-hour operation)</li>
+                        <li><strong>Extended hours:</strong> Some clinics operate 24/7 or 12+ hours daily</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="tab-content" id="pricing">
+            <!-- SECTION 3: PRICING -->
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-number">3</div>
+                    <h2>Pricing Analysis</h2>
+                </div>
+                
+                <div class="insight-box">
+                    <h3>💰 Key Pricing Insights</h3>
+                    <ul>
+                        <li><strong>Median Consultation Fee:</strong> ₹600 (combined practitioners and clinics)</li>
+                        <li><strong>Practitioners vs Clinics:</strong> Individual practitioners charge higher median fees (₹650) compared to clinics (₹500)</li>
+                        <li><strong>Price Range:</strong> From ₹100 to ₹3,500, showing wide market diversity</li>
+                        <li><strong>City Variations:</strong> Mumbai and Bangalore have higher median fees (₹800) vs Chennai (₹500)</li>
+                        <li><strong>Fee Transparency:</strong> 96.5% of practitioners and 66.9% of clinics display fees (284 out of 349 total)</li>
+                    </ul>
+                </div>
+                
+                <div class="two-col-grid">
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 20px; color: #333;">Pricing Comparison: Practitioners vs Clinics</h3>
+                        <div class="chart-wrapper" style="height: 300px;">
+                            <canvas id="pricingComparisonChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3 style="margin-bottom: 20px; color: #333;">Median Fees by City</h3>
+                        <div class="chart-wrapper" style="height: 300px;">
+                            <canvas id="cityPricingChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Individual Practitioners</th>
+                            <th>Clinics/Hospitals</th>
+                            <th>Combined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Providers with Fee Data</strong></td>
+                            <td>165 / 171 (96.5%)</td>
+                            <td>119 / 178 (66.9%)</td>
+                            <td>284 / 349 (81.4%)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Minimum Fee</strong></td>
+                            <td class="highlight">₹100</td>
+                            <td class="highlight">₹100</td>
+                            <td class="highlight">₹100</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Median Fee</strong></td>
+                            <td class="highlight">₹650</td>
+                            <td class="highlight">₹500</td>
+                            <td class="highlight">₹600</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mean Fee</strong></td>
+                            <td class="highlight">₹798</td>
+                            <td class="highlight">₹533</td>
+                            <td class="highlight">₹687</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Maximum Fee</strong></td>
+                            <td class="highlight">₹3,500</td>
+                            <td class="highlight">₹950</td>
+                            <td class="highlight">₹3,500</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>City</th>
+                            <th>Providers with Fee Data</th>
+                            <th>Minimum Fee</th>
+                            <th>Median Fee</th>
+                            <th>Maximum Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Bangalore</strong></td>
+                            <td>41</td>
+                            <td>₹200</td>
+                            <td class="highlight">₹800</td>
+                            <td>₹2,000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chennai</strong></td>
+                            <td>83</td>
+                            <td>₹100</td>
+                            <td class="highlight">₹500</td>
+                            <td>₹2,000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Delhi</strong></td>
+                            <td>89</td>
+                            <td>₹100</td>
+                            <td class="highlight">₹600</td>
+                            <td>₹2,000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hyderabad</strong></td>
+                            <td>6</td>
+                            <td>₹500</td>
+                            <td class="highlight">₹1,000</td>
+                            <td>₹2,000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mumbai</strong></td>
+                            <td>65</td>
+                            <td>₹100</td>
+                            <td class="highlight">₹800</td>
+                            <td>₹3,500</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tab-content" id="specialization">
+            <div class="section">
+                <div class="section-header">
+                <div class="section-number">4</div>
+                <h2>Specialization Analysis</h2>
+                </div>
+                <!-- KPI STRIP -->
+                <div class="kpi-strip">
+                    <div class="kpi-box">
+                        <h2>171</h2>
+                        <p>Total OT Professionals</p>
+                    </div>
+                    <div class="kpi-box">
+                        <h2>77%</h2>
+                        <p>General OT Share</p>
+                    </div>
+                    <div class="kpi-box">
+                        <h2>23%</h2>
+                        <p>Specialized OT Share</p>
+                    </div>
+                    <div class="kpi-box">
+                        <h2>13</h2>
+                        <p>Distinct Specializations</p>
+                    </div>
+                    </div>
+
+                    <!-- CHART 1: Specialization Distribution -->
+                    <div class="chart-container">
+                    <h3>Specialization Distribution</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="specializationBarChart"></canvas>
+                    </div>
+                    </div>
+
+                    <!-- CHART 2: General vs Specialized -->
+                    <div class="two-col-grid">
+                    <div class="chart-container">
+                        <h3>General vs Specialized OT</h3>
+                        <div class="chart-wrapper" style="height:300px">
+                        <canvas id="generalVsSpecializedChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>City-wise Specialization Depth</h3>
+                        <div class="chart-wrapper" style="height:300px">
+                        <canvas id="citySpecializationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>City × Specialization Distribution (All OT Providers)</h3>
+
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>City</th>
+                            <th>General OT</th>
+                            <th>Sensory</th>
+                            <th>Pediatrics</th>
+                            <th>Neuro</th>
+                            <th>Physiotherapy</th>
+                            <th>Psychology</th>
+                            <th>Other</th>
+                            <th>Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><strong>Chennai</strong></td>
+                            <td>32</td><td>5</td><td>4</td><td>3</td><td>4</td><td>2</td><td>3</td><td class="highlight">53</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Delhi</strong></td>
+                            <td>44</td><td>2</td><td>1</td><td>2</td><td>1</td><td>1</td><td>1</td><td class="highlight">52</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mumbai</strong></td>
+                            <td>36</td><td>3</td><td>2</td><td>2</td><td>2</td><td>1</td><td>1</td><td class="highlight">47</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bangalore</strong></td>
+                            <td>19</td><td>1</td><td>1</td><td>2</td><td>2</td><td>0</td><td>1</td><td class="highlight">26</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Hyderabad</strong></td>
+                            <td>3</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td class="highlight">5</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <p class="highlight" style="margin-top: 12px;">
+                        Insight: All cities are heavily dependent on General OT, with limited depth in any specialized category.
+                    </p>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Specialization Concentration by City</h3>
+                    <p class="highlight">
+                        Shows dependency on General OT vs specialization depth across cities
+                    </p>
+                    <div class="chart-wrapper">
+                        <canvas id="specializationConcentrationChart"></canvas>
+                    </div>
+                </div>
+                <!-- INSIGHTS -->
+                <div class="insight-box">
+                <h3>📌 Key Insights</h3>
+                <ul>
+                    <li>General OT dominates with <strong>132 out of 171</strong> professionals.</li>
+                    <li>Specialized OT supply is <strong>thin and fragile</strong> across cities.</li>
+                    <li>Chennai shows the highest specialization diversity.</li>
+                    <li>Tier-2 cities lack meaningful specialization coverage.</li>
+                </ul>
+                </div>
+                <!-- Overview -->
+                <div class="insight-box">
+                <h3>🧠 Specialization Landscape Overview</h3>
+                <ul>
+                    <li><strong>General OT dominates</strong> the market, accounting for ~76% of listed professionals.</li>
+                    <li><strong>Specialized OT services</strong> (Neuro, Pediatric, Sensory Integration) are sparse and unevenly distributed.</li>
+                    <li>Most cities lack <strong>depth within any single specialization</strong>.</li>
+                </ul>
+                </div>
+
+                <!-- City-wise -->
+                <div class="insight-box">
+                <h3>📍 City-wise Specialization Patterns</h3>
+                <ul>
+                    <li>Chennai, Delhi, and Mumbai are the only cities showing any meaningful specialization diversity.</li>
+                    <li>Bangalore and Hyderabad show <strong>near-zero specialization depth</strong>.</li>
+                    <li>Most specializations appear only once per city, creating supply fragility.</li>
+                </ul>
+                </div>
+
+                <!-- Pricing -->
+                <div class="insight-box">
+                <h3>💰 Specialization vs Pricing</h3>
+                <ul>
+                    <li>General OT shows wide price dispersion and lower median fees.</li>
+                    <li>Specialized OTs tend to cluster in mid-to-high price bands.</li>
+                    <li>Multi-specialization profiles often command premium pricing.</li>
+                </ul>
+                </div>
+
+                <!-- Risks -->
+                <div class="insight-box">
+                <h3>⚠️ Specialization Supply Risks</h3>
+                <ul>
+                    <li>High dependency on single practitioners for niche OT services.</li>
+                    <li>Loss of one provider can eliminate a specialization in a city.</li>
+                    <li>Limited scalability under current practitioner-heavy structure.</li>
+                </ul>
+                </div>
+
+                <!-- Strategic Implications -->
+                <div class="insight-box">
+                <h3>🎯 Strategic Implications</h3>
+                <ul>
+                    <li><strong>Clinics:</strong> Build multi-specialist OT teams to dominate niches.</li>
+                    <li><strong>Practitioners:</strong> Rebrand from “General OT” to specialization-led identities.</li>
+                    <li><strong>Platforms:</strong> Introduce standardized specialization taxonomy and filters.</li>
+                    <li><strong>New Entrants:</strong> Enter Tier-2 cities with niche-first OT models.</li>
+                </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="tab-content" id="revenue">
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-number">5</div>
+                    <h2>Revenue Analysis</h2>
+                </div>
+
+                <div class="kpi-strip">
+                    <div class="kpi-box">
+                        <h2 id="kpi-total-monthly">Loading…</h2>
+                        <p>Total Monthly Revenue (₹)</p>
+                    </div>
+                    <div class="kpi-box">
+                        <h2 id="kpi-total-annual">Loading…</h2>
+                        <p>Total Annual Revenue (₹)</p>
+                    </div>
+                    <div class="kpi-box">
+                        <h2 id="kpi-median-daily">Loading…</h2>
+                        <p>Median Daily Revenue (₹)</p>
+                    </div>
+                    <div class="kpi-box">
+                        <h2 id="kpi-top-city">Loading…</h2>
+                        <p>Top City Revenue Share</p>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="chart-container">
+                        <h3>Monthly Revenue by Specialization</h3>
+                        <div class="chart-wrapper" style="height: 320px;">
+                            <canvas id="revenueSpecializationChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Monthly Revenue by City</h3>
+                        <div class="chart-wrapper" style="height: 320px;">
+                            <canvas id="revenueCityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-col-grid">
+                    <div class="chart-container">
+                        <h3>City Revenue Share</h3>
+                        <p class="highlight">Hover to see daily, weekly, monthly, and annual totals for each city.</p>
+                        <div class="chart-wrapper" style="height: 340px;">
+                            <canvas id="revenueShareChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>Specialization Revenue Share</h3>
+                        <p class="highlight">Hover to see daily, weekly, monthly, and annual totals for each specialization.</p>
+                        <div class="chart-wrapper" style="height: 340px;">
+                            <canvas id="revenueSpecShareChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="insight-box">
+                    <h3>💡 Revenue Takeaways</h3>
+                    <ul id="revenue-insights">
+                        <li>Loading revenue insights…</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="strategy">
+            <!-- SECTION 3: Strategic Implications -->
+            <div class="section">
+                <div class="section-header">
+                <div class="section-number">6</div>
+                <h2>Strategic Implications</h2>
+                </div>
+
+                <!-- Growth Opportunities -->
+                <div class="strategy-section strategy-growth">
+                <h3>🚀 Growth Opportunities</h3>
+                <ul>
+                    <li>
+                    <strong>Metro Market Headroom:</strong>
+                    Although Delhi, Mumbai, and Chennai account for ~84% of providers,
+                    the absolute provider count (194 total) remains low relative to population size,
+                    indicating expansion potential without immediate saturation.
+                    </li>
+                    <li>
+                    <strong>Tier-2 City White Space:</strong>
+                    Bangalore and Hyderabad together represent only ~16% of providers,
+                    highlighting underserved demand and attractive entry opportunities.
+                    </li>
+                    <li>
+                    <strong>Specialization-Led Differentiation:</strong>
+                    Most providers are listed under generic “Occupational Therapy” with
+                    no visible sub-specialization, enabling premium positioning through
+                    pediatric, neuro, adult, or geriatric OT services.
+                    </li>
+                    <li>
+                    <strong>Value-Based Pricing Upside:</strong>
+                    A stable median fee of ₹600 alongside a wide upper price range
+                    indicates patient acceptance of differentiated, outcome-based offerings.
+                    </li>
+                </ul>
+                </div>
+
+                <!-- Market Risks -->
+                <div class="strategy-section strategy-risk">
+                <h3>⚠️ Market Risks</h3>
+                <ul>
+                    <li>
+                    <strong>Geographic Over-Concentration:</strong>
+                    Heavy clustering of providers in a few metro pockets raises
+                    localized competition risk despite overall market under-penetration.
+                    </li>
+                    <li>
+                    <strong>Practitioner Continuity Risk:</strong>
+                    With 61% of providers operating as individual practitioners,
+                    service availability and scalability are vulnerable to capacity constraints.
+                    </li>
+                    <li>
+                    <strong>Pricing Signal Dilution:</strong>
+                    Extreme fee dispersion (₹100–₹3,500) may shift patient decisions
+                    toward price comparison rather than care quality or specialization.
+                    </li>
+                    <li>
+                    <strong>Limited Institutional Scale:</strong>
+                    Fewer clinics relative to individual practitioners restrict
+                    rapid capacity expansion and standardized care delivery.
+                    </li>
+                </ul>
+                </div>
+
+                <!-- Recommended Actions -->
+                <div class="strategy-section strategy-actions">
+                <h3>💡 Recommended Strategic Actions</h3>
+
+                <div class="action-grid">
+                    <div class="action-card">
+                    <h4>For Existing Clinics</h4>
+                    <ul>
+                        <li>Introduce specialization-based OT programs</li>
+                        <li>Leverage extended operating hours as a differentiation lever</li>
+                        <li>Position pricing around treatment pathways, not single sessions</li>
+                        <li>Expand into underserved zones within metro regions</li>
+                    </ul>
+                    </div>
+
+                    <div class="action-card">
+                    <h4>For Individual Practitioners</h4>
+                    <ul>
+                        <li>Adopt specialization branding to escape price competition</li>
+                        <li>Collaborate with clinics or group practices for resilience</li>
+                        <li>Use flexible schedules (evenings/weekends) as premium access</li>
+                        <li>Standardize service offerings to improve patient trust</li>
+                    </ul>
+                    </div>
+
+                    <div class="action-card">
+                    <h4>For New Entrants</h4>
+                    <ul>
+                        <li>Target Tier-2 metros with low provider density first</li>
+                        <li>Launch with focused OT niches instead of generic services</li>
+                        <li>Build scalable clinic models from inception</li>
+                        <li>Align pricing with value and outcomes, not market minimums</li>
+                    </ul>
+                    </div>
+                </div>
+                </div>
+
+                <!-- Market Outlook -->
+                <div class="strategy-section strategy-outlook">
+                <h3>📈 Market Outlook</h3>
+                <p>
+                    The Occupational Therapy market reflected in this dataset exhibits
+                    early-growth characteristics: fragmented supply, metro concentration,
+                    and emerging pricing power. Long-term growth will be driven by
+                    specialization, geographic expansion beyond Tier-1 cities,
+                    and scalable clinic models rather than price-led competition.
+                </p>
+                </div>
+
+                <!-- Strategic Signals -->
+                <div class="strategy-section">
+                <h3>📊 Key Strategic Signals from the Data</h3>
+                <div class="kpi-strip">
+                    <div class="kpi-box">
+                    <h2>61%</h2>
+                    <p>Providers are Individual Practitioners</p>
+                    </div>
+                    <div class="kpi-box">
+                    <h2>₹600</h2>
+                    <p>Market Median Consultation Fee</p>
+                    </div>
+                    <div class="kpi-box">
+                    <h2>84%</h2>
+                    <p>Providers Concentrated in Top 3 Cities</p>
+                    </div>
+                </div>
+                </div>
+
+            </div>
+        </div>
+
+            <!-- CONCLUSION -->
+            <div class="section">
+                <div class="insight-box">
+                    <h3>🎯 Strategic Conclusions</h3>
+                    <ul>
+                        <li><strong>Market Maturity:</strong> Well-established market with 194 providers, showing strong healthcare infrastructure for occupational therapy</li>
+                        <li><strong>Geographic Distribution:</strong> Highly concentrated in metros (Delhi, Mumbai, Chennai), with significant growth opportunity in tier-2 cities</li>
+                        <li><strong>Service Accessibility:</strong> Good availability with most practitioners working 5-7 days and clinics offering extended hours</li>
+                        <li><strong>Price Positioning:</strong> Clear price segmentation by city and provider type, with Mumbai and Bangalore commanding premium pricing</li>
+                        <li><strong>Transparency:</strong> High fee disclosure rate (81.4%) indicates mature, patient-friendly market practices</li>
+                        <li><strong>Growth Potential:</strong> Hyderabad and smaller cities present expansion opportunities with lower competition</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Data Source:</strong> Practo Platform - Occupational Therapy Providers</p>
+            <p><strong>Dataset:</strong> 119 Individual Practitioners + 75 Clinics/Hospitals = 194 Total Providers</p>
+            <p><strong>Coverage:</strong> Delhi, Mumbai, Chennai, Bangalore, Hyderabad</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">Analysis generated from scraped Practo data</p>
+        </div>
+    </div>
+    
+    <script>
+        // Chart.js Configuration
+        Chart.defaults.font.family = "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif";
+        if (window.ChartDataLabels) {
+            Chart.register(window.ChartDataLabels);
+        }
+
+        const getThemeColors = (mode) => {
+            const isLight = mode === 'light';
+            return {
+                text: isLight ? '#0f172a' : '#e2e8f0',
+                grid: isLight ? 'rgba(15,23,42,0.08)' : 'rgba(226,232,240,0.08)',
+                border: isLight ? 'rgba(15,23,42,0.12)' : 'rgba(226,232,240,0.12)',
+                tooltipBg: isLight ? '#0f172a' : '#1f2937',
+                tooltipColor: isLight ? '#f8fafc' : '#e2e8f0'
+            };
+        };
+
+        const getCurrentTheme = () => document.body.getAttribute('data-theme') || 'dark';
+
+        const applyChartDefaults = (mode) => {
+            const palette = getThemeColors(mode);
+            Chart.defaults.color = palette.text;
+            Chart.defaults.borderColor = palette.border;
+            Chart.defaults.scale = Chart.defaults.scale || {};
+            Chart.defaults.scale.grid = Chart.defaults.scale.grid || {};
+            Chart.defaults.scale.grid.color = palette.grid;
+            Chart.defaults.plugins.legend = Chart.defaults.plugins.legend || {};
+            Chart.defaults.plugins.legend.labels = Chart.defaults.plugins.legend.labels || {};
+            Chart.defaults.plugins.legend.labels.color = palette.text;
+            Chart.defaults.plugins.tooltip = Chart.defaults.plugins.tooltip || {};
+            Chart.defaults.plugins.tooltip.bodyColor = palette.tooltipColor;
+            Chart.defaults.plugins.tooltip.titleColor = palette.tooltipColor;
+            Chart.defaults.plugins.tooltip.backgroundColor = palette.tooltipBg;
+        };
+
+        const getAllCharts = () => {
+            if (!Chart || !Chart.instances) return [];
+            if (Chart.instances.size !== undefined) return Array.from(Chart.instances.values());
+            return Object.values(Chart.instances);
+        };
+
+        const refreshChartsForTheme = (mode) => {
+            const palette = getThemeColors(mode);
+            getAllCharts().forEach(chart => {
+                if (chart.options.scales) {
+                    Object.values(chart.options.scales).forEach(scale => {
+                        if (scale.ticks) scale.ticks.color = palette.text;
+                        if (scale.title) scale.title.color = palette.text;
+                        if (scale.grid) scale.grid.color = palette.grid;
+                    });
+                }
+                if (chart.options.plugins) {
+                    if (chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+                        chart.options.plugins.legend.labels.color = palette.text;
+                    }
+                    if (chart.options.plugins.tooltip) {
+                        chart.options.plugins.tooltip.bodyColor = palette.tooltipColor;
+                        chart.options.plugins.tooltip.titleColor = palette.tooltipColor;
+                        chart.options.plugins.tooltip.backgroundColor = palette.tooltipBg;
+                    }
+                }
+                chart.update();
+            });
+        };
+        
+        const gradientColors = {
+            primary: 'rgba(102, 126, 234, 0.8)',
+            secondary: 'rgba(118, 75, 162, 0.8)',
+            success: 'rgba(75, 192, 192, 0.8)',
+            warning: 'rgba(255, 159, 64, 0.8)',
+            danger: 'rgba(255, 99, 132, 0.8)'
+        };
+        
+        // Theme toggling
+        const THEME_KEY = 'dashboard-theme';
+        const themeButtons = document.querySelectorAll('.theme-btn');
+
+        const setTheme = (mode) => {
+            document.body.setAttribute('data-theme', mode);
+            themeButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.theme === mode));
+            applyChartDefaults(mode);
+            refreshChartsForTheme(mode);
+            localStorage.setItem(THEME_KEY, mode);
+        };
+
+        const storedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+        applyChartDefaults(storedTheme);
+        setTheme(storedTheme);
+
+        themeButtons.forEach(btn => {
+            btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+        });
+
+        // City Distribution Chart
+        const cityCtx = document.getElementById('cityChart').getContext('2d');
+        new Chart(cityCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Delhi', 'Mumbai', 'Chennai', 'Bangalore', 'Hyderabad'],
+                datasets: [{
+                    label: 'Individual Practitioners',
+                    data: [44, 27, 32, 13, 3],
+                    backgroundColor: gradientColors.primary,
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 2
+                }, {
+                    label: 'Clinics/Hospitals',
+                    data: [19, 24, 17, 13, 2],
+                    backgroundColor: gradientColors.secondary,
+                    borderColor: 'rgba(118, 75, 162, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const total = context.dataset.data[context.dataIndex];
+                                return `Total: ${total}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Providers',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'City',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Provider Type Chart
+        const typeCtx = document.getElementById('typeChart').getContext('2d');
+        new Chart(typeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Individual Practitioners', 'Clinics/Hospitals'],
+                datasets: [{
+                    data: [119, 75],
+                    backgroundColor: [gradientColors.primary, gradientColors.secondary],
+                    borderColor: ['rgba(102, 126, 234, 1)', 'rgba(118, 75, 162, 1)'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const percentage = ((value / 349) * 100).toFixed(1);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Pie Chart - Market Share by City
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Delhi', 'Mumbai', 'Chennai', 'Bangalore', 'Hyderabad'],
+                datasets: [{
+                    data: [63, 51, 49, 26, 5],
+                    backgroundColor: [
+                        gradientColors.primary,
+                        gradientColors.secondary,
+                        gradientColors.success,
+                        gradientColors.warning,
+                        gradientColors.danger
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const percentage = ((value / 349) * 100).toFixed(1);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Working Days Chart
+        const workingDaysCtx = document.getElementById('workingDaysChart').getContext('2d');
+        new Chart(workingDaysCtx, {
+            type: 'bar',
+            data: {
+                labels: ['1 day', '2 days', '3 days', '4 days', '5 days', '6 days', '7 days'],
+                datasets: [{
+                    label: 'Number of Practitioners',
+                    data: [3, 11, 7, 3, 29, 95, 10],
+                    backgroundColor: gradientColors.primary,
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Practitioners',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Working Days Per Week',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Working Hours Chart
+        const workingHoursCtx = document.getElementById('workingHoursChart').getContext('2d');
+
+            new Chart(workingHoursCtx, {
+            type: 'bar',
+            data: {
+                labels: ['1.5', '2', '2.25', '2.5', '3', '3.25', '3.5', '4', '4.75', '5', '5.5', '6', '7', '8', '11'],
+                datasets: [{
+                label: 'Number of Practitioners',
+                data: [1, 9, 1, 2, 4, 1, 1, 2, 1, 2, 2, 1, 5, 4, 1],
+                backgroundColor: 'rgba(79, 70, 229, 0.7)',
+                borderRadius: 6,
+                maxBarThickness: 40
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                    label: ctx => `${ctx.parsed.y} practitioners`
+                    }
+                }
+                },
+                scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                    display: true,
+                    text: 'Number of Practitioners'
+                    },
+                    ticks: {
+                    precision: 0
+                    }
+                },
+                x: {
+                    title: {
+                    display: true,
+                    text: 'Working Hours per Day'
+                    }
+                }
+                }
+            }
+        });
+        
+        // Pricing Comparison Chart
+        const pricingCompCtx = document.getElementById('pricingComparisonChart').getContext('2d');
+        new Chart(pricingCompCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Minimum', 'Median', 'Mean', 'Maximum'],
+                datasets: [{
+                    label: 'Individual Practitioners',
+                    data: [100, 650, 798, 3500],
+                    backgroundColor: gradientColors.primary,
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 2
+                }, {
+                    label: 'Clinics/Hospitals',
+                    data: [100, 500, 533, 950],
+                    backgroundColor: gradientColors.secondary,
+                    borderColor: 'rgba(118, 75, 162, 1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 13
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ₹${context.parsed.y.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Consultation Fee (₹)',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // City Pricing Chart
+        const cityPricingCtx = document.getElementById('cityPricingChart').getContext('2d');
+        new Chart(cityPricingCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Bangalore', 'Chennai', 'Delhi', 'Hyderabad', 'Mumbai'],
+                datasets: [{
+                    label: 'Median Consultation Fee',
+                    data: [800, 500, 600, 1000, 800],
+                    backgroundColor: [
+                        gradientColors.warning,
+                        gradientColors.success,
+                        gradientColors.primary,
+                        gradientColors.danger,
+                        gradientColors.secondary
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `Median Fee: ₹${context.parsed.y.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Consultation Fee (₹)',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '₹' + value.toLocaleString();
+                            }
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'City',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script>
+        new Chart(document.getElementById("specializationConcentrationChart"), {
+        type: "bar",
+        data: {
+            labels: ["Chennai", "Delhi", "Mumbai", "Bangalore", "Hyderabad"],
+            datasets: [
+            {
+                label: "General OT (%)",
+                data: [60, 85, 77, 73, 60],
+                backgroundColor: "#4f46e5"
+            },
+            {
+                label: "Specialized OT (%)",
+                data: [40, 15, 23, 27, 40],
+                backgroundColor: "#ef4444"
+            }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+            tooltip: {
+                callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%`
+                }
+            },
+            legend: { position: "bottom" }
+            },
+            scales: {
+            x: { stacked: true },
+            y: {
+                stacked: true,
+                max: 100,
+                ticks: {
+                callback: (v) => v + "%"
+                },
+                title: {
+                display: true,
+                text: "Share of OT Workforce"
+                }
+            }
+            }
+        }
+        });
+    </script>
+
+    <script>
+        const tabs = document.querySelectorAll(".tab-btn");
+        const contents = document.querySelectorAll(".tab-content");
+
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+            tabs.forEach(t => t.classList.remove("active"));
+            contents.forEach(c => c.classList.remove("active"));
+
+            tab.classList.add("active");
+            document.getElementById(tab.dataset.tab).classList.add("active");
+
+            // Fix Chart.js resize issue inside tabs
+            window.dispatchEvent(new Event("resize"));
+            });
+        });
+    </script>
+    <script>
+        /* Specialization Distribution */
+        new Chart(document.getElementById("specializationBarChart"), {
+        type: "bar",
+        data: {
+            labels: [
+            "General OT","Sensory Integration","Pediatrics",
+            "Neuro OT","Physiotherapy","Psychology","Others"
+            ],
+            datasets: [{
+            label: "Number of Professionals",
+            data: [132,11,8,8,8,4,6],
+            backgroundColor: "#6366f1"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+        });
+
+        /* General vs Specialized */
+        new Chart(document.getElementById("generalVsSpecializedChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["General OT","Specialized OT"],
+            datasets: [{
+            data: [132,39],
+            backgroundColor: ["#4f46e5","#22c55e"]
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        /* City-wise Specialization Depth */
+        new Chart(document.getElementById("citySpecializationChart"), {
+        type: "bar",
+        data: {
+            labels: ["Chennai","Delhi","Mumbai","Bangalore","Hyderabad"],
+            datasets: [{
+            label: "Non-General OT Count",
+            data: [15,6,9,7,2],
+            backgroundColor: "#f59e0b"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+        });
+</script>
+
+    <script>
+        // Revenue Analytics powered by CSV data
+        const revenueKpis = {
+            totalMonthly: document.getElementById("kpi-total-monthly"),
+            totalAnnual: document.getElementById("kpi-total-annual"),
+            medianDaily: document.getElementById("kpi-median-daily"),
+            topCity: document.getElementById("kpi-top-city")
+        };
+
+        const cityPalette = {
+            Chennai: "#4f46e5",
+            Delhi: "#f59e0b",
+            Mumbai: "#22c55e",
+            Bangalore: "#ef4444",
+            Hyderabad: "#0ea5e9"
+        };
+
+        const cityOrder = ["Delhi", "Mumbai", "Chennai", "Bangalore", "Hyderabad"];
+
+        const specPalette = [
+            "#4f46e5", "#22c55e", "#f59e0b", "#ef4444",
+            "#0ea5e9", "#8b5cf6", "#10b981", "#eab308",
+            "#6366f1", "#14b8a6"
+        ];
+
+        const specPaletteMap = {
+            "General OT": gradientColors.primary,
+            "Sensory Integration": gradientColors.secondary,
+            "Pediatrics": gradientColors.success,
+            "Neuro OT": gradientColors.warning,
+            "Physiotherapy": gradientColors.danger,
+            "Psychology": gradientColors.primary,
+            "Others": gradientColors.secondary
+        };
+
+        const canonicalSpecOrder = [
+            "General OT",
+            "Sensory Integration",
+            "Pediatrics",
+            "Neuro OT",
+            "Physiotherapy",
+            "Psychology",
+            "Others"
+        ];
+
+        const mapSpecialization = (raw) => {
+            const s = (raw || "").toLowerCase();
+            if (s.includes("general")) return "General OT";
+            if (s.includes("sensory")) return "Sensory Integration";
+            if (s.includes("pediatric")) return "Pediatrics";
+            if (s.includes("neuro")) return "Neuro OT";
+            if (s.includes("physio")) return "Physiotherapy";
+            if (s.includes("psych")) return "Psychology";
+            return "Others";
+        };
+
+        const formatINR = (num) => {
+            if (!isFinite(num)) return "N/A";
+            if (num >= 1_00_00_000) return "₹" + (num / 1_00_00_000).toFixed(1) + " Cr";
+            if (num >= 1_00_000) return "₹" + (num / 1_00_000).toFixed(1) + " L";
+            return "₹" + Math.round(num).toLocaleString("en-IN");
+        };
+
+        const median = (arr) => {
+            if (!arr.length) return 0;
+            const sorted = [...arr].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        };
+
+        const toNumber = (value) => {
+            const n = parseFloat(String(value || "").replace(/[^0-9.-]/g, ""));
+            return isNaN(n) ? null : n;
+        };
+
+        const aggregate = (records, key, field) => {
+            return records.reduce((acc, row) => {
+                const bucket = row[key] || "Unspecified";
+                const val = row[field];
+                if (val !== null && val !== undefined) {
+                    acc[bucket] = (acc[bucket] || 0) + val;
+                }
+                return acc;
+            }, {});
+        };
+
+        const renderBarChart = (ctxId, labels, values, titleColor = gradientColors.primary) => {
+            const ctx = document.getElementById(ctxId);
+            if (!ctx) return;
+            const palette = getThemeColors(getCurrentTheme());
+            new Chart(ctx.getContext("2d"), {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [{
+                        label: "Revenue",
+                        data: values,
+                        backgroundColor: titleColor,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            color: palette.text,
+                            clamp: true,
+                            formatter: (val) => formatINR(val),
+                            font: {
+                                weight: '700',
+                                size: 10
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => formatINR(ctx.parsed.y)
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (v) => formatINR(v)
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const sortEntriesDesc = (obj) => Object.entries(obj).sort((a, b) => (b[1] || 0) - (a[1] || 0));
+
+        const buildInsights = ({ topCity, topSpec, medianDaily, totalMonthly }) => {
+            const insights = document.getElementById("revenue-insights");
+            if (!insights) return;
+            insights.innerHTML = [
+                `<li><strong>${topCity.name}</strong> delivers ${topCity.share}% of monthly revenue → double-down with premium slots and bundles there first.</li>`,
+                `<li><strong>${topSpec.name}</strong> specialization owns ${topSpec.share}% share → create tiered packages (assessment + sessions) and promote waitlist pricing.</li>`,
+                `<li>Median daily revenue is <strong>${formatINR(medianDaily)}</strong> → use this as a floor; test +10–15% pricing in top cities.</li>`,
+                `<li>Total monthly pool is <strong>${formatINR(totalMonthly)}</strong> → a 10% uplift is worth ${formatINR(totalMonthly * 0.10)}; focus on high-velocity cities/specs first.</li>`,
+                `<li>Cross-sell: pair General OT (largest base) with niche add-ons (Sensory, Pediatrics) to lift ARPU without new acquisition.</li>`,
+                `<li>Capacity: prioritize slots in Mumbai/Delhi prime hours; under-utilized cities can push promos, but keep price discipline where demand is strong.</li>`
+            ].join("");
+        };
+
+        const initRevenueAnalytics = async () => {
+            try {
+                const csvPath = "Analysis Data.csv";
+                const response = await fetch(csvPath);
+                const text = await response.text();
+                const parsed = Papa.parse(text, { header: true, skipEmptyLines: true });
+
+                const records = parsed.data.map(row => ({
+                    name: (row["Name"] || "").trim(),
+                    city: (row["City"] || "Unspecified").trim(),
+                    specialization: mapSpecialization(row["Specialization"]),
+                    monthly: toNumber(row["Monthly Revenue"]),
+                    annual: toNumber(row["Annual Revenue"]),
+                    weekly: toNumber(row["Weekly Revenue"]),
+                    revenuePerDay: toNumber(row["Revenue Per Day"]),
+                    workingDays: toNumber(row["Working days"]),
+                    workingHours: toNumber(row["Working Hours(Per day)"])
+                })).filter(r => r.city || r.specialization);
+
+                const monthlyValues = records.map(r => r.monthly).filter(v => v !== null);
+                const annualValues = records.map(r => r.annual).filter(v => v !== null);
+                const dailyValues = records.map(r => r.revenuePerDay).filter(v => v !== null);
+
+                const totalMonthly = monthlyValues.reduce((a, b) => a + b, 0);
+                const totalAnnual = annualValues.reduce((a, b) => a + b, 0);
+                const medDaily = median(dailyValues);
+
+                const byCityMonthly = aggregate(records, "city", "monthly");
+                const byCityAnnual = aggregate(records, "city", "annual");
+                const byCityWeekly = aggregate(records, "city", "weekly");
+                const byCityDaily = aggregate(records, "city", "revenuePerDay");
+                const bySpecMonthly = aggregate(records, "specialization", "monthly");
+                const bySpecAnnual = aggregate(records, "specialization", "annual");
+                const bySpecWeekly = aggregate(records, "specialization", "weekly");
+                const bySpecDaily = aggregate(records, "specialization", "revenuePerDay");
+
+                const topCityEntry = Object.entries(byCityMonthly).sort((a, b) => b[1] - a[1])[0] || ["N/A", 0];
+                const topSpecEntry = Object.entries(bySpecMonthly).sort((a, b) => b[1] - a[1])[0] || ["N/A", 0];
+                const topCityShare = totalMonthly ? ((topCityEntry[1] / totalMonthly) * 100).toFixed(1) : 0;
+                const topSpecShare = totalMonthly ? ((topSpecEntry[1] / totalMonthly) * 100).toFixed(1) : 0;
+
+                revenueKpis.totalMonthly.textContent = formatINR(totalMonthly);
+                revenueKpis.totalAnnual.textContent = formatINR(totalAnnual);
+                revenueKpis.medianDaily.textContent = formatINR(medDaily);
+                revenueKpis.topCity.textContent = `${topCityEntry[0]} (${topCityShare}%)`;
+
+                const specSorted = sortEntriesDesc(bySpecMonthly).slice(0, 10);
+                const citySorted = sortEntriesDesc(byCityMonthly);
+
+                renderBarChart(
+                    "revenueSpecializationChart",
+                    specSorted.map(([label]) => label),
+                    specSorted.map(([, val]) => val),
+                    gradientColors.secondary
+                );
+
+                renderBarChart(
+                    "revenueCityChart",
+                    citySorted.map(([label]) => label),
+                    citySorted.map(([, val]) => val),
+                    gradientColors.primary
+                );
+
+                const cityLabels = cityOrder.filter(city => byCityMonthly[city]);
+                const cityMonthlyValues = cityLabels.map(city => byCityMonthly[city] || 0);
+                const cityRevenueDetail = cityLabels.reduce((acc, city) => {
+                    acc[city] = {
+                        daily: byCityDaily[city] || 0,
+                        weekly: byCityWeekly[city] || 0,
+                        monthly: byCityMonthly[city] || 0,
+                        annual: byCityAnnual[city] || 0
+                    };
+                    return acc;
+                }, {});
+                const palette = getThemeColors(getCurrentTheme());
+
+                const shareCtx = document.getElementById("revenueShareChart");
+                if (shareCtx) {
+                    new Chart(shareCtx.getContext("2d"), {
+                        type: "doughnut",
+                        data: {
+                            labels: cityLabels,
+                            datasets: [{
+                                data: cityMonthlyValues,
+                                backgroundColor: [
+                                    gradientColors.primary,      // Delhi
+                                    gradientColors.secondary,    // Mumbai
+                                    gradientColors.success,      // Chennai
+                                    gradientColors.warning,      // Bangalore
+                                    gradientColors.danger        // Hyderabad
+                                ].slice(0, cityLabels.length),
+                                borderWidth: 2,
+                                borderColor: "#fff"
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: "55%",
+                            plugins: {
+                                legend: { position: "bottom" },
+                                datalabels: {
+                                    display: false,
+                                    color: palette.text,
+                                    formatter: (value, ctx) => {
+                                        const data = ctx.chart.data.datasets[0].data;
+                                        const total = data.reduce((a, b) => a + b, 0);
+                                        if (!total) return "";
+                                        return `${((value / total) * 100).toFixed(1)}%`;
+                                    },
+                                    font: { weight: '700', size: 11 }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => {
+                                            const city = ctx.label || "";
+                                            const detail = cityRevenueDetail[city] || {};
+                                            return [
+                                                `${city}: ${formatINR(ctx.parsed)} (monthly)`,
+                                                `Daily: ${formatINR(detail.daily)}`,
+                                                `Weekly: ${formatINR(detail.weekly)}`,
+                                                `Annual: ${formatINR(detail.annual)}`
+                                            ];
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                const specLabels = canonicalSpecOrder.filter(label => bySpecMonthly[label]);
+                const specMonthlyValues = specLabels.map(label => bySpecMonthly[label] || 0);
+                const specRevenueDetail = specLabels.reduce((acc, spec) => {
+                    acc[spec] = {
+                        daily: bySpecDaily[spec] || 0,
+                        weekly: bySpecWeekly[spec] || 0,
+                        monthly: bySpecMonthly[spec] || 0,
+                        annual: bySpecAnnual[spec] || 0
+                    };
+                    return acc;
+                }, {});
+
+                const specShareCtx = document.getElementById("revenueSpecShareChart");
+                if (specShareCtx) {
+                    new Chart(specShareCtx.getContext("2d"), {
+                        type: "pie",
+                        data: {
+                            labels: specLabels,
+                            datasets: [{
+                                data: specMonthlyValues,
+                                backgroundColor: specLabels.map(label => specPaletteMap[label] || gradientColors.primary),
+                                borderWidth: 2,
+                                borderColor: "#fff"
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: "bottom" },
+                                datalabels: {
+                                    display: false,
+                                    color: palette.text,
+                                    formatter: (value, ctx) => {
+                                        const data = ctx.chart.data.datasets[0].data;
+                                        const total = data.reduce((a, b) => a + b, 0);
+                                        if (!total) return "";
+                                        return `${((value / total) * 100).toFixed(1)}%`;
+                                    },
+                                    font: { weight: '700', size: 11 }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => {
+                                            const spec = ctx.label || "";
+                                            const detail = specRevenueDetail[spec] || {};
+                                            return [
+                                                `${spec}: ${formatINR(ctx.parsed)} (monthly)`,
+                                                `Daily: ${formatINR(detail.daily)}`,
+                                                `Weekly: ${formatINR(detail.weekly)}`,
+                                                `Annual: ${formatINR(detail.annual)}`
+                                            ];
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                buildInsights({
+                    topCity: { name: topCityEntry[0], share: topCityShare },
+                    topSpec: { name: topSpecEntry[0], share: topSpecShare },
+                    medianDaily: medDaily,
+                    totalMonthly
+                });
+            } catch (err) {
+                console.error("Revenue analytics failed", err);
+                if (revenueKpis.totalMonthly) revenueKpis.totalMonthly.textContent = "Data unavailable";
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", initRevenueAnalytics);
+    </script>
+</body>
+</html>
